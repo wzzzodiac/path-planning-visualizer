@@ -6,7 +6,6 @@ const brushEl = $('brush');
 const speedEl = $('speed');
 const speedValueEl = $('speedValue');
 const diagonalToggle = $('diagonalToggle');
-const brushReadout = $('brushReadout');
 
 const runBtn = $('runBtn');
 const clearPathBtn = $('clearPathBtn');
@@ -15,7 +14,6 @@ const mazeBtn = $('mazeBtn');
 const terrainBtn = $('terrainBtn');
 const resetBtn = $('resetBtn');
 
-const statAlgorithm = $('statAlgorithm');
 const statNodes = $('statNodes');
 const statLength = $('statLength');
 const statCost = $('statCost');
@@ -46,30 +44,20 @@ let lastPaintedKey = null;
 
 const algorithms = {
   astar: {
-    label: 'A*',
     title: 'A* Search',
-    text: 'A* remembers how expensive the trip has already been and adds an estimate of how much farther the goal probably is. With a safe heuristic, it still finds the cheapest route, but normally explores less of the map than Dijkstra.',
-    simple: 'Think of GPS navigation: “this road already cost me 8, and I estimate about 12 more to the destination”. It balances both numbers.'
+    text: 'A* estimates the cost left to find the cheapest route.',
+    simple: '8 so far + about 12 left ≈ 20 total.'
   },
   dijkstra: {
-    label: 'Dijkstra',
     title: 'Dijkstra',
-    text: 'Dijkstra only cares about the cost accumulated from START. It always expands the cheapest known option first. That guarantees the cheapest route with positive costs, but it has no clue which direction the GOAL is.',
-    simple: 'Imagine water spreading from START. It expands everywhere by cheapest travel cost until one wave finally reaches GOAL.'
+    text: 'Dijkstra checks the cheapest paths first. It finds the lowest cost.',
+    simple: 'Three steps at 1 each come before one step at 4.'
   },
   greedy: {
-    label: 'Greedy',
     title: 'Greedy Best-First',
-    text: 'Greedy mostly asks one question: “which cell looks closest to GOAL right now?” That can make it very fast, but it ignores how expensive the route has already become, so weighted terrain can trick it badly.',
-    simple: 'Imagine always walking toward the visible destination, even if the direct street suddenly turns into an eight-times-more-expensive swamp.'
+    text: 'Greedy heads for the goal and ignores cost. It can miss cheaper paths.',
+    simple: 'One step at 8 can cost more than three at 1.'
   }
-};
-
-const brushLabels = {
-  wall: 'WALL',
-  erase: 'ERASE',
-  rough: 'COST 4',
-  heavy: 'COST 8'
 };
 
 function key(r, c) { return `${r},${c}`; }
@@ -348,10 +336,8 @@ async function run() {
   clearSearchVisualization();
 
   const type = algorithmEl.value;
-  const data = algorithms[type];
-  statAlgorithm.textContent = data.label;
   statMovement.textContent = diagonalToggle.checked ? '8-WAY' : '4-WAY';
-  statusBox.textContent = 'Planning route... weighted suffering is being quantified.';
+  statusBox.textContent = 'Searching…';
 
   const t0 = performance.now();
   const result = runSearch(type);
@@ -369,13 +355,13 @@ async function run() {
 
   if (result.found) {
     const comments = {
-      astar: `A* found a route costing ${result.cost.toFixed(2)}. It used both experience and vibes, mathematically speaking.`,
-      dijkstra: `Dijkstra found the cheapest route costing ${result.cost.toFixed(2)}. Thoroughness remains undefeated.`,
-      greedy: `Greedy reached GOAL with cost ${result.cost.toFixed(2)}. Fast-looking decisions are not always cheap decisions.`
+      astar: `A* · Lowest cost ${result.cost.toFixed(2)}`,
+      dijkstra: `Dijkstra · Lowest cost ${result.cost.toFixed(2)}`,
+      greedy: `Greedy · Cost ${result.cost.toFixed(2)}. Cheaper routes may exist.`
     };
     statusBox.textContent = comments[type];
   } else {
-    statusBox.textContent = 'No path found. Congratulations, the robot has been architecturally defeated.';
+    statusBox.textContent = 'No path found. Try removing a wall.';
   }
 
   isRunning = false;
@@ -395,7 +381,7 @@ function clearMap() {
   walls.clear();
   terrain.clear();
   clearSearchVisualization();
-  statusBox.textContent = 'Map cleared. START and GOAL survived the purge.';
+  statusBox.textContent = 'Map cleared.';
 }
 
 function resetDemo() {
@@ -407,11 +393,10 @@ function resetDemo() {
   diagonalToggle.checked = false;
   brushEl.value = 'wall';
   clearSearchVisualization();
-  updateBrushReadout();
   updateMovementReadout();
   populateDemo();
   renderGrid();
-  statusBox.textContent = 'Field 01 loaded. Find a route through the barriers and weighted terrain.';
+  statusBox.textContent = 'Demo map restored.';
 }
 
 function randomWalls() {
@@ -427,7 +412,7 @@ function randomWalls() {
     }
   }
   renderGrid();
-  statusBox.textContent = 'Random walls generated. Civil engineering has once again become hostile.';
+  statusBox.textContent = 'Walls added. Terrain reset.';
 }
 
 function randomTerrain() {
@@ -444,39 +429,34 @@ function randomTerrain() {
     }
   }
   clearSearchVisualization();
-  statusBox.textContent = 'Weighted terrain generated. The shortest-looking route may now be financial damage for robots.';
+  statusBox.textContent = 'Terrain changed.';
 }
 
 function updateAlgorithmInfo() {
   const data = algorithms[algorithmEl.value];
-  statAlgorithm.textContent = data.label;
   infoTitle.textContent = data.title;
   infoText.textContent = data.text;
   infoSimple.textContent = data.simple;
 }
 
 function updateSpeedLabel() {
-  const labels = { 1: 'Slow', 2: 'Normal', 3: 'Quick', 4: 'Fast', 5: 'Instant-ish' };
+  const labels = { 1: 'Slow', 2: 'Normal', 3: 'Quick', 4: 'Fast', 5: 'Fastest' };
   speedValueEl.textContent = labels[speedEl.value];
-}
-
-function updateBrushReadout() {
-  brushReadout.textContent = `BRUSH: ${brushLabels[brushEl.value]}`;
 }
 
 function updateMovementReadout() {
   statMovement.textContent = diagonalToggle.checked ? '8-WAY' : '4-WAY';
   clearSearchVisualization();
   statusBox.textContent = diagonalToggle.checked
-    ? 'Diagonal movement enabled. No corner cutting through walls, because geometry still has standards.'
-    : '4-way movement enabled. The robot has rediscovered Manhattan.';
+    ? 'Diagonals on.'
+    : 'Diagonals off.';
 }
 
 runBtn.addEventListener('click', run);
 clearPathBtn.addEventListener('click', () => {
   if (!isRunning) {
     clearSearchVisualization();
-    statusBox.textContent = 'Search cleared. The map remains because consequences do too.';
+    statusBox.textContent = 'Path cleared.';
   }
 });
 clearWallsBtn.addEventListener('click', clearMap);
@@ -484,14 +464,12 @@ mazeBtn.addEventListener('click', randomWalls);
 terrainBtn.addEventListener('click', randomTerrain);
 resetBtn.addEventListener('click', resetDemo);
 algorithmEl.addEventListener('change', updateAlgorithmInfo);
-brushEl.addEventListener('change', updateBrushReadout);
 speedEl.addEventListener('input', updateSpeedLabel);
 diagonalToggle.addEventListener('change', updateMovementReadout);
 
 createGrid();
 updateAlgorithmInfo();
 updateSpeedLabel();
-updateBrushReadout();
 statMovement.textContent = '4-WAY';
 
 function plannerState() { return {start, goal, walls, terrain, visited:visitedCells, path:pathCells, running:isRunning}; }
@@ -506,8 +484,8 @@ function populateDemo() {
   }
   for(let r=10;r<15;r++)for(let c=14;c<23;c++)terrain.set(key(r,c),c>=17&&c<=19?8:4);
 }
-$('pauseBtn').addEventListener('click',()=>{animationPaused=!animationPaused;$('pauseBtn').textContent=animationPaused?'Resume':'Pause';statusBox.textContent=animationPaused?'Search paused. Orbit the terrain to inspect the explored area.':'Search resumed.';});
-$('stopBtn').addEventListener('click',()=>{searchToken++;isRunning=false;animationPaused=false;setControlsDisabled(false);statusBox.textContent='Search stopped. Run again or edit the map.';});
+$('pauseBtn').addEventListener('click',()=>{animationPaused=!animationPaused;$('pauseBtn').textContent=animationPaused?'Resume':'Pause';statusBox.textContent=animationPaused?'Search paused.':'Search resumed.';});
+$('stopBtn').addEventListener('click',()=>{searchToken++;isRunning=false;animationPaused=false;setControlsDisabled(false);statusBox.textContent='Search stopped.';});
 $('replayBtn').addEventListener('click',()=>{if(latestPath.length)window.atlas3D?.play(latestPath);});
 gridEl.addEventListener('pointermove',event=>{
   if(event.pointerType==='mouse'||!pointerDown)return;
@@ -527,7 +505,7 @@ function loadCanyon() {
   }
   walls.delete(key(start.r,start.c));walls.delete(key(goal.r,goal.c));
   clearSearchVisualization();window.atlas3D?.preset('overview');
-  statusBox.textContent='Canyon pass loaded. Two ridges, two crossings, and a costly basin between them.';
+  statusBox.textContent='Canyon pass loaded.';
 }
 $('canyonBtn').addEventListener('click',loadCanyon);
 if(new URLSearchParams(location.search).get('scene')==='canyon')loadCanyon();

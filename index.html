@@ -1,28 +1,27 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A 3D path-planning terrain lab. Compare A*, Dijkstra and Greedy, paint weighted terrain and follow a survey rover along the route."><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'"><title>Atlas / Path Planning Lab</title><link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="stylesheet" href="style.css?v=atlas-1"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Build a map for the rover. Compare routes with A*, Dijkstra and Greedy."><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'"><title>Atlas / Path Planning Lab</title><link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="stylesheet" href="style.css?v=atlas-1"></head>
 <body><main class="shell">
-<header class="topbar"><a class="brand" href="https://wzzzodiac.github.io/">W.ZC <span>/ NAVIGATION LAB</span></a><a href="https://github.com/wzzzodiac/path-planning-visualizer" target="_blank" rel="noreferrer">Source ↗</a></header>
-<div class="title-row"><div><p class="eyebrow">PATH PLANNING / FIELD 01</p><h1>Atlas<span>Find a way through.</span></h1></div><p class="intro">Build the terrain. Watch the search.<br>Follow the route.</p></div>
+<header class="topbar"><a class="brand" href="https://wzzzodiac.github.io/">W.ZC <span>/ HUB</span></a><a href="https://github.com/wzzzodiac/path-planning-visualizer" target="_blank" rel="noreferrer">Source ↗</a></header>
+<div class="title-row"><h1>Atlas 3D</h1></div>
 <div class="workspace">
 <section class="map-panel" aria-label="Terrain and simulation">
-<div class="scene-top"><span id="modelState">R-01 / LOADING</span><div class="segmented"><button id="view3d" aria-pressed="true">3D TERRAIN</button><button id="view2d" aria-pressed="false">2D MAP</button></div><span>38 × 24</span></div>
-<div class="stage"><div id="sceneHost"></div><div id="grid" class="grid" hidden aria-label="Interactive 2D path planning grid"></div><div class="scene-stamp" aria-hidden="true">ATLAS <span>WEIGHTED NAVIGATION<br>ORTHOGONAL / DIAGONAL</span></div><p id="viewNotice" class="view-notice" role="status"></p></div>
+<div class="scene-top"><span id="modelState">LOADING…</span><div class="segmented"><button id="view3d" aria-pressed="true">3D</button><button id="view2d" aria-pressed="false">2D</button></div><span>38 × 24</span></div>
+<div class="stage"><div id="sceneHost"></div><div id="grid" class="grid" hidden aria-label="Editable 2D map"></div><p id="viewNotice" class="view-notice" role="status"></p></div>
 <div class="view-tools"><div class="segmented"><button id="orbitBtn" aria-pressed="true">Orbit</button><button id="editBtn" aria-pressed="false">Edit map</button></div><div class="camera-tools"><button id="overviewBtn" title="Reset camera">Overview</button><button id="topBtn">Top</button><button id="followBtn">Rover</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div>
-<div class="action-bar"><button id="runBtn" class="primary">RUN SEARCH <span>↗</span></button><button id="pauseBtn" disabled>Pause</button><button id="stopBtn" disabled>Stop</button><button id="replayBtn" disabled>Replay rover</button></div>
-<div class="metrics"><div><span>EXPLORED</span><strong id="statNodes">0</strong></div><div><span>PATH STEPS</span><strong id="statLength">0</strong></div><div><span>TOTAL COST</span><strong id="statCost">0</strong></div><div><span>COMPUTE</span><strong id="statTime">0 ms</strong></div></div>
+<div class="action-bar"><button id="runBtn" class="primary">RUN SEARCH <span>↗</span></button><button id="pauseBtn" disabled>Pause</button><button id="stopBtn" disabled>Stop</button><button id="replayBtn" disabled>Replay</button></div>
+<div class="metrics"><div><span>EXPLORED</span><strong id="statNodes">0</strong></div><div><span>STEPS</span><strong id="statLength">0</strong></div><div><span>COST</span><strong id="statCost">0</strong></div><div><span>SEARCH TIME</span><strong id="statTime">0 ms</strong></div></div>
 <div class="legend"><span><i class="start-dot"></i>Start</span><span><i class="goal-dot"></i>Goal</span><span><i class="wall-dot"></i>Wall</span><span><i class="rough-dot"></i>Cost 4</span><span><i class="heavy-dot"></i>Cost 8</span><span><i class="visited-dot"></i>Explored</span><span><i class="path-dot"></i>Route</span></div>
-<p class="map-hint" id="mapHint">Drag to orbit · Scroll or + / − to zoom · Select Edit map to paint or drag START / GOAL.</p>
 </section>
 <aside class="console">
-<div class="section-head"><span>01 / SEARCH</span><strong id="statAlgorithm">A*</strong></div>
-<label for="algorithm">Algorithm</label><select id="algorithm"><option value="astar">A* Search</option><option value="dijkstra">Dijkstra</option><option value="greedy">Greedy Best-First</option></select>
-<label class="range-label" for="speed">Animation speed <span id="speedValue">Fast</span></label><input id="speed" type="range" min="1" max="5" value="4">
-<label class="toggle" for="diagonalToggle"><input id="diagonalToggle" type="checkbox">Allow diagonal movement <span id="statMovement">4-WAY</span></label>
-<div class="section-head"><span>02 / TERRAIN</span><strong id="brushReadout">BRUSH: WALL</strong></div>
-<label for="brush">Map brush</label><select id="brush"><option value="wall">Wall / obstacle</option><option value="erase">Erase</option><option value="rough">Rough terrain · cost 4</option><option value="heavy">Heavy terrain · cost 8</option></select>
+<div class="section-head"><label for="algorithm">01 / ALGORITHM</label></div>
+<select id="algorithm"><option value="astar">A*</option><option value="dijkstra">Dijkstra</option><option value="greedy">Greedy</option></select>
+<label class="range-label" for="speed">Speed <span id="speedValue">Fast</span></label><input id="speed" type="range" min="1" max="5" value="4">
+<label class="toggle" for="diagonalToggle"><input id="diagonalToggle" type="checkbox">Diagonals <span id="statMovement">4-WAY</span></label>
+<div class="section-head"><label for="brush">02 / BRUSH</label></div>
+<select id="brush"><option value="wall">Wall</option><option value="erase">Erase</option><option value="rough">Rough · cost 4</option><option value="heavy">Heavy · cost 8</option></select>
 <div class="map-actions"><button id="clearPathBtn">Clear path</button><button id="clearWallsBtn">Clear map</button><button id="mazeBtn">Random walls</button><button id="terrainBtn">Random terrain</button><button id="resetBtn">Reset demo</button><button id="canyonBtn">Canyon pass ↗</button></div>
-<div class="status-box" id="statusBox" role="status">Ready. Explore the terrain or run a search.</div>
-<details class="algorithm-info" open><summary>How this search thinks <span>+</span></summary><h2 id="infoTitle">A* Search</h2><p id="infoText"></p><p id="infoSimple" class="simple-example"></p></details>
-<details><summary>Controls &amp; map rules <span>+</span></summary><p>Orbit: drag to rotate. Zoom with the wheel or + / −. Edit: drag to paint, or drag START and GOAL. Right-click erases. On touchscreens, use one finger in the selected mode.</p><p>The terrain is a 3D view of a 2D grid. Height is decorative. Normal cells cost 1, rough cells 4 and heavy cells 8. Diagonal steps multiply that cost by √2; cutting through blocked corners is disabled.</p><p>A* and Dijkstra find the cheapest route. Greedy can find a more expensive route. The rover replay illustrates the path at a constant cell rate; it does not simulate terrain-dependent travel time.</p></details>
-<label class="quality" for="qualitySelect">Render quality<select id="qualitySelect"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low</option></select></label>
-</aside></div><footer><span>PATH PLANNING VISUALIZER / ATLAS 3D</span><span>Made for robots with a sense of direction.</span></footer>
+<div class="status-box" id="statusBox" role="status"></div>
+<details class="algorithm-info"><summary>How it works <span aria-hidden="true">+</span></summary><h2 id="infoTitle">A* Search</h2><p id="infoText"></p><p id="infoSimple" class="simple-example"></p></details>
+<details><summary>Map help <span aria-hidden="true">+</span></summary><p>Drag to orbit. Scroll to zoom.</p><p>In Edit map or 2D, drag to paint or move Start and Goal. Right-click to erase.</p><p>Steps cost 1, 4 or 8. Diagonals cost √2 times as much. Walls block corners. Height is visual only.</p></details>
+<label class="quality" for="qualitySelect">3D quality<select id="qualitySelect"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low</option></select></label>
+</aside></div>
 </main><script src="script.js?v=atlas-1"></script><script type="module" src="view.js?v=atlas-1"></script></body></html>

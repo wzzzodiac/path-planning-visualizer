@@ -7,7 +7,7 @@ export async function createAtlas(host, api) {
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- renderer.domElement.setAttribute('aria-label','3D terrain. Use Orbit to inspect, Edit to paint; 2D provides an alternative editor.');
+ renderer.domElement.setAttribute('aria-label','3D terrain. Drag to orbit. Paint in Edit map or 2D.');
  host.appendChild(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe1e5df);scene.fog=new THREE.Fog(0xe1e5df,95,180);
  const camera=new THREE.OrthographicCamera(-30,30,20,-20,.1,200);
@@ -120,7 +120,7 @@ export async function createAtlas(host, api) {
  const observer=new ResizeObserver(resize);observer.observe(host);
  function suspend(){cancelAnimationFrame(frame);frame=0;}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else{lastTime=performance.now();request();}});
- renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();suspend();api.fallback('3D graphics interrupted. The 2D editor remains available.');});
+ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();suspend();api.fallback('3D stopped. Edit and search in 2D.');});
  function dispose(){disposed=true;suspend();observer.disconnect();const geometries=new Set(),materials=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of [].concat(o.material||[])){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());renderer.dispose();}
  window.addEventListener('pagehide',e=>{if(e.persisted)suspend();else dispose()});window.addEventListener('pageshow',e=>{if(e.persisted){lastTime=performance.now();request();}});
  resize();sync(api.state());
@@ -131,10 +131,10 @@ export async function createAtlas(host, api) {
   rover=gltf.scene;rover.name='SurveyRover';scene.add(rover);rover.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   const names=['Wheel_LF','Wheel_LB','Wheel_RF','Wheel_RB'];wheels=names.map(name=>rover.getObjectByName(name));
   if(wheels.some(w=>!w)){const actual=[];rover.traverse(o=>actual.push(o.name));throw new Error('Missing rover wheel pivots: '+actual.join(', '));}
-  pose=wheels.map(w=>w.rotation.x);rover.position.copy(pos(api.state().start));document.getElementById('modelState').textContent='R-01 / READY';request();
+  pose=wheels.map(w=>w.rotation.x);rover.position.copy(pos(api.state().start));document.getElementById('modelState').textContent='READY';request();
  }catch(error){
   if(rover){scene.remove(rover);rover.traverse(o=>{o.geometry?.dispose();for(const m of [].concat(o.material||[]))m.dispose();});}
-  rover=null;wheels=[];document.getElementById('modelState').textContent='ROVER ASSET UNAVAILABLE';console.error(error);
+  rover=null;wheels=[];document.getElementById('modelState').textContent='ROVER UNAVAILABLE';console.error(error);
  }
  return view;
 }
