@@ -50,12 +50,12 @@ const algorithms = {
   },
   dijkstra: {
     title: 'Dijkstra',
-    text: 'Dijkstra checks the cheapest paths first. It finds the lowest cost.',
+    text: 'Dijkstra finds the cheapest route by checking lower costs first.',
     simple: 'Three steps at 1 each come before one step at 4.'
   },
   greedy: {
     title: 'Greedy Best-First',
-    text: 'Greedy heads for the goal and ignores cost. It can miss cheaper paths.',
+    text: 'Greedy favors the nearest cell to the goal, regardless of cost.',
     simple: 'One step at 8 can cost more than three at 1.'
   }
 };
@@ -357,7 +357,7 @@ async function run() {
     const comments = {
       astar: `A* · Lowest cost ${result.cost.toFixed(2)}`,
       dijkstra: `Dijkstra · Lowest cost ${result.cost.toFixed(2)}`,
-      greedy: `Greedy · Cost ${result.cost.toFixed(2)}. Cheaper routes may exist.`
+      greedy: `Greedy · Cost ${result.cost.toFixed(2)} (may not be optimal)`
     };
     statusBox.textContent = comments[type];
   } else {
@@ -412,7 +412,7 @@ function randomWalls() {
     }
   }
   renderGrid();
-  statusBox.textContent = 'Walls added. Terrain reset.';
+  statusBox.textContent = 'Walls added and terrain reset.';
 }
 
 function randomTerrain() {
